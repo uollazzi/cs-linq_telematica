@@ -1,44 +1,30 @@
-﻿// LINQ Language Integrated Query
-using cs_linq.DataSource;
-using cs_linq.Models;
+﻿using cs_linq.DataSource;
 
-/*
-1. Creare una classe OrdineEuro con costruttore e con le proprietà
-   - decimal TotaleEuro
-   - DateTime Data
-2. Creare una classe Cliente con costruttore e con le proprietà
-   - string Id
-   - string Nome
-   - string Indirizzo
-   - IEnumerable<OrdineEuro> Ordini
-3. cercare tutti i customers USA con nome che cominci con la lettera L
-4. proiettare (Select) il risultato sulle nuove classi create (Cliente, OrdineEuro) specificando
-   - Cliente.Indirizzo = Address + PostalCode + City
-   - Oridne.TotaleEuro = Total * 0.9 (tasso di cambio Dollaro => Euro)
-5. per ogni cliente loggare:
-   - una riga con Nome e Indirizzo del cliente
-   - una riga per ogni ordine del cliente con: TAB + Data + TotaleEuro (con simbolo della valuta)
-*/
-var customers = Customers.CustomerList;
+var products = Products.ProductList;
 
-var clienti = customers
-    .Where(x => x.Country == "USA" && x.CompanyName.StartsWith("L"))
-    .Select(c => new Cliente(c.CustomerID,
-                             c.CompanyName,
-                             ComponiIndirizzo(c.Address, c.PostalCode, c.City),
-                             c.Orders.Select(o => new OrdineEuro(o.OrderDate, o.Total * 0.9M))
-                             ));
+var sortedProducts = products.OrderBy(o => o.ProductName);
 
-string ComponiIndirizzo(string address, string postalCode, string city)
+var sortedProductsByStock = products.OrderByDescending(o => o.UnitsInStock);
+
+var sortedProductsByCategoryAndPrice =
+    products.OrderBy(o => o.Category)
+            .ThenByDescending(o => o.UnitPrice);
+
+foreach (var p in sortedProductsByCategoryAndPrice)
 {
-    return $"{address.Trim()}, {postalCode.ToUpper()} {city}";
+    Console.WriteLine(p);
 }
 
-foreach (var c in clienti)
+Console.WriteLine("=========");
+// TAKE, SKIP
+foreach (var p in sortedProductsByCategoryAndPrice.Take(3))
 {
-    Console.WriteLine($"{c.Nome} - {c.Indirizzo}");
-    foreach (var o in c.Ordini)
-    {
-        Console.WriteLine($"\t{o.Data:dd/MM/yyyy} - {o.TotaleEuro.ToString("c")}");
-    }
+    Console.WriteLine(p);
+}
+
+int pageSize = 15;
+int pageNumber = 1;
+foreach (var p in sortedProductsByCategoryAndPrice.Skip((pageNumber - 1) * pageSize).Take(pageSize))
+{
+    Console.WriteLine(p);
 }
