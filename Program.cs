@@ -1,30 +1,24 @@
-﻿using cs_linq.DataSource;
+﻿using cs_linq;
+using cs_linq.DataSource;
 
-var products = Products.ProductList;
+int[] ints = [10, 45, 15, 39, 21, 26];
+var frase = "Ciao, come va?";
 
-var sortedProducts = products.OrderBy(o => o.ProductName);
-
-var sortedProductsByStock = products.OrderByDescending(o => o.UnitsInStock);
-
-var sortedProductsByCategoryAndPrice =
-    products.OrderBy(o => o.Category)
-            .ThenByDescending(o => o.UnitPrice);
-
-foreach (var p in sortedProductsByCategoryAndPrice)
+var listaParole = frase.ToWords();
+foreach (var p in listaParole)
 {
     Console.WriteLine(p);
 }
 
-Console.WriteLine("=========");
-// TAKE, SKIP
-foreach (var p in sortedProductsByCategoryAndPrice.Take(3))
+var customers = Customers.CustomerList;
+
+var alfki = customers.Single(x => x.CustomerID == "ALFKI");
+var alfkiStats = alfki.ToCustomerStats();
+Console.WriteLine(alfkiStats.TotaleAcquistato);
+
+var waStats = customers.Where(x => x.Region == "WA").Select(x => x.ToCustomerStats());
+foreach (var c in waStats)
 {
-    Console.WriteLine(p);
+    Console.WriteLine($"Id: {c.Id} - Ordini: {c.NumeroOrdini,2} - Totale: {c.TotaleAcquistato.ToString("c")}");
 }
 
-int pageSize = 15;
-int pageNumber = 1;
-foreach (var p in sortedProductsByCategoryAndPrice.Skip((pageNumber - 1) * pageSize).Take(pageSize))
-{
-    Console.WriteLine(p);
-}
